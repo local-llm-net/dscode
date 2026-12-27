@@ -9,7 +9,7 @@ name: Publish Python Package
 # Prerequisites:
 #   - Configure Trusted Publishing on PyPI:
 #     https://pypi.org/manage/project/dscode-core/settings/publishing/
-#     Add a new publisher: GitHub → dipankar/dscode → publish-python.yml
+#     Add a new publisher: GitHub → local-llm-net/dscode → publish-python.yml
 
 on:
   release:

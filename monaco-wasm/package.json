@@ -13,7 +13,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dipankar/dscode",
+    "url": "https://github.com/local-llm-net/dscode",
     "directory": "monaco-wasm"
   },
   "main": "pkg/monaco_wasm.js",
@@ -25,9 +25,9 @@
     "access": "public"
   },
   "bugs": {
-    "url": "https://github.com/dipankar/dscode/issues"
+    "url": "https://github.com/local-llm-net/dscode/issues"
   },
-  "homepage": "https://github.com/dipankar/dscode#readme",
+  "homepage": "https://github.com/local-llm-net/dscode#readme",
   "scripts": {
     "build": "wasm-pack build --release --target web --out-dir pkg",
     "prepublishOnly": "npm run build",

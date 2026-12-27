@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-OWNER = "dipankar"
+OWNER = "local-llm-net"
 REPO = "dscode"
 API_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/releases/latest"
 

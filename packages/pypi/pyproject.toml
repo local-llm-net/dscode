@@ -27,5 +27,5 @@ keywords = ["vscode", "code-editor", "ide", "dscode", "tauri", "rust", "editor"]
 dscode = "dscode:main"
 
 [project.urls]
-Repository = "https://github.com/dipankar/dscode"
-Documentation = "https://github.com/dipankar/dscode/tree/main/packages/pypi"
+Repository = "https://github.com/local-llm-net/dscode"
+Documentation = "https://github.com/local-llm-net/dscode/tree/main/packages/pypi"

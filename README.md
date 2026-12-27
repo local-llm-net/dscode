@@ -2,9 +2,10 @@
 
 > **The code editor you can take apart.**
 > A familiar VS Code experience on top of a Rust core that ships as libraries — swap the editor, replace the terminal, or embed the whole session in your own app.
+> Connect [Clowd](https://github.com/local-llm-net/clowd) to explain code, plan changes and review edits across files with a model running on your computer.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![CI](https://github.com/dmware-net/dscode/actions/workflows/ci.yml/badge.svg)](https://github.com/dmware-net/dscode/actions/workflows/ci.yml)
+[![CI](https://github.com/local-llm-net/dscode/actions/workflows/ci.yml/badge.svg)](https://github.com/local-llm-net/dscode/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-%23000000.svg?style=flat&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Tauri](https://img.shields.io/badge/tauri-%2324C8DB.svg?style=flat&logo=tauri&logoColor=white)](https://tauri.app/)
 [![Svelte](https://img.shields.io/badge/svelte-%23f1413d.svg?style=flat&logo=svelte&logoColor=white)](https://svelte.dev/)
@@ -63,7 +64,7 @@ DSCode checks `127.0.0.1:11435/health` and uses the model loaded in Clowd. If AP
 - **Familiar UI.** Monaco editor, xterm.js terminal, VS Code theme compatibility, ARIA-correct components.
 - **Cross-platform.** macOS, Linux, and Windows.
 
-> Download a prebuilt release from the [**Releases**](https://github.com/dmware-net/dscode/releases) page, or build from source — see [Quickstart](#quickstart).
+> Download a prebuilt release from the [**Releases**](https://github.com/local-llm-net/dscode/releases) page, or build from source — see [Quickstart](#quickstart).
 
 ---
 
@@ -234,7 +235,7 @@ Code examples for each are in [docs/library-guide.md](docs/library-guide.md).
 ### Build and run
 
 ```bash
-git clone https://github.com/dmware-net/dscode.git
+git clone https://github.com/local-llm-net/dscode.git
 cd dscode
 npm ci
 npm --prefix extension-host ci --ignore-scripts
@@ -251,7 +252,7 @@ Production artefacts land in:
 - **Linux:** `target/release/bundle/deb/*.deb` and `target/release/bundle/appimage/*.AppImage`
 - **Windows x64:** `target/release/bundle/nsis/*-setup.exe` and `target/release/bundle/msi/*.msi`
 
-The [Windows installers workflow](https://github.com/dmware-net/dscode/actions/workflows/windows-installers.yml) uploads both packages after testing them. See [local installer checks](docs/development/desktop-workflows.md#windows-installers).
+The [Windows installers workflow](https://github.com/local-llm-net/dscode/actions/workflows/windows-installers.yml) uploads both packages after testing them. See [local installer checks](docs/development/desktop-workflows.md#windows-installers).
 
 To upgrade on Windows, use **Settings → Updates**, save your work, quit DSCode from the tray and run the same type of installer again. See [Windows upgrade instructions](docs/development/desktop-workflows.md#upgrading-windows-installations).
 

@@ -12,7 +12,7 @@ main repository.
 
 ### 1. Fork the repository
 
-Click the **Fork** button on [github.com/dmware-net/dscode](https://github.com/dmware-net/dscode)
+Click the **Fork** button on [github.com/local-llm-net/dscode](https://github.com/local-llm-net/dscode)
 to create your personal copy.
 
 ### 2. Clone your fork
@@ -25,7 +25,7 @@ cd dscode
 ### 3. Add the upstream remote
 
 ```bash
-git remote add upstream https://github.com/dmware-net/dscode.git
+git remote add upstream https://github.com/local-llm-net/dscode.git
 git fetch upstream
 ```
 
@@ -348,8 +348,8 @@ interfaces, altered configuration format):
 ## Getting Help
 
 - **Questions about contributing?** Open a
-  [GitHub Discussion](https://github.com/dmware-net/dscode/discussions).
-- **Found a bug?** File an [issue](https://github.com/dmware-net/dscode/issues/new)
+  [GitHub Discussion](https://github.com/local-llm-net/dscode/discussions).
+- **Found a bug?** File an [issue](https://github.com/local-llm-net/dscode/issues/new)
   with reproduction steps.
 - **Need review?** Tag `@nicepkg/maintainers` in your PR if no one has responded
   after 3 business days.

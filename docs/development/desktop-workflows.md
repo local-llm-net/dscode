@@ -19,7 +19,7 @@ The **Windows installers** GitHub Actions workflow runs on pushes to `main` and 
 
 ### Upgrading Windows installations
 
-Open **Settings → Updates → Check for updates** to compare your version with the latest stable GitHub release. This request runs only when you click the button. **Open GitHub releases** opens the official download page. On older builds, go directly to [GitHub Releases](https://github.com/dmware-net/dscode/releases/latest).
+Open **Settings → Updates → Check for updates** to compare your version with the latest stable GitHub release. This request runs only when you click the button. **Open GitHub releases** opens the official download page. On older builds, go directly to [GitHub Releases](https://github.com/local-llm-net/dscode/releases/latest).
 
 1. Download the same package type you originally installed. Setup EXE installs for the current user. MSI installs for all users and needs administrator rights. For a portable ZIP, extract the new archive to a fresh directory.
 2. Save your work, stop running tasks and select **Quit** from the DSCode tray menu. Closing the window leaves DSCode running.

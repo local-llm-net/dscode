@@ -13,7 +13,7 @@ const path = require("path");
 const https = require("https");
 const { execSync } = require("child_process");
 
-const OWNER = "dipankar";
+const OWNER = "local-llm-net";
 const REPO = "dscode";
 const API_URL = `https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`;
 

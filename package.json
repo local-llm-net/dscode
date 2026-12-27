@@ -1,7 +1,7 @@
 {
   "name": "dscode",
   "version": "0.3.5",
-  "description": "A fully hackable Visual Studio Code alternative. Built in Rust.",
+  "description": "A customizable code editor built with Rust and Tauri, with optional local AI assistance through Clowd.",
   "keywords": [
     "vscode-alternative",
     "code-editor",

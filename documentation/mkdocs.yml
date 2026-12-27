@@ -1,8 +1,8 @@
 site_name: DSCode Documentation
 site_description: Documentation for DSCode — a fast, lightweight VS Code alternative built with Tauri, Svelte, and Monaco Editor
 site_url: https://docs.dipankar.name/dscode
-repo_url: https://github.com/dmware-net/dscode
-repo_name: dmware-net/dscode
+repo_url: https://github.com/local-llm-net/dscode
+repo_name: local-llm-net/dscode
 edit_uri: edit/main/documentation/docs/
 
 copyright: Copyright &copy; 2024-2026 DSCode Contributors
@@ -51,7 +51,7 @@ theme:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/dmware-net/dscode
+      link: https://github.com/local-llm-net/dscode
   generator: false
 
 extra_css:

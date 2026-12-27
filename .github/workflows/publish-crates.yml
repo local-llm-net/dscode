@@ -17,7 +17,7 @@ name: Publish Rust Crates
 # Prerequisites:
 #   - Configure Trusted Publishing for each crate on crates.io:
 #     Go to https://crates.io/crates/<crate-name>/settings → Trusted Publishing
-#     → Add GitHub → repository: dipankar/dscode, workflow: publish-crates.yml
+#     → Add GitHub → repository: local-llm-net/dscode, workflow: publish-crates.yml
 #   - One Trusted Publishing config can cover multiple crates in the same repo.
 
 on:

@@ -40,7 +40,7 @@
     try {
       await invoke('open_app_releases');
     } catch {
-      updateMessage = 'Visit https://github.com/dmware-net/dscode/releases/latest in your browser.';
+      updateMessage = 'Visit https://github.com/local-llm-net/dscode/releases/latest in your browser.';
     }
   }
 

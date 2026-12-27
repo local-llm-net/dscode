@@ -442,7 +442,7 @@ Open your workspace in DSCode and verify:
 
 If you encounter incompatibilities, report them:
 
-- GitHub Issues: [github.com/dmware-net/dscode/issues](https://github.com/dmware-net/dscode/issues)
+- GitHub Issues: [github.com/local-llm-net/dscode/issues](https://github.com/local-llm-net/dscode/issues)
 - Tag with `vscode-compat` label
 - Include the extension name and the specific API that fails
 

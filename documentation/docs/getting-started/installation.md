@@ -185,7 +185,7 @@ cargo tauri --version
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/dmware-net/dscode.git
+git clone https://github.com/local-llm-net/dscode.git
 cd dscode
 ```
 

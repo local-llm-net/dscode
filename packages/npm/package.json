@@ -15,13 +15,13 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dipankar/dscode",
+    "url": "https://github.com/local-llm-net/dscode",
     "directory": "packages/npm"
   },
   "bugs": {
-    "url": "https://github.com/dipankar/dscode/issues"
+    "url": "https://github.com/local-llm-net/dscode/issues"
   },
-  "homepage": "https://github.com/dipankar/dscode#readme",
+  "homepage": "https://github.com/local-llm-net/dscode#readme",
   "engines": {
     "node": ">=18.0.0"
   },

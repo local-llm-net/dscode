@@ -31,7 +31,7 @@ All publishing to crates.io, PyPI, and npm uses **OIDC-based trusted publishing*
 
 ### Prerequisites
 
-- You have push access to `main` on `dmware-net/dscode`.
+- You have push access to `main` on `local-llm-net/dscode`.
 - Your working tree is clean.
 - You are on the `main` branch.
 - All CI checks on `main` are green.
@@ -93,7 +93,7 @@ The following workflows run automatically after the tag is pushed:
 The `release.yml` workflow uses `actions/attest-build-provenance` to cryptographically sign every installer using GitHub's OIDC identity. Users can verify an artifact with:
 
 ```bash
-gh attestation verify path/to/DSCode.dmg --owner dipankar
+gh attestation verify path/to/DSCode.dmg --owner local-llm-net
 ```
 
 ## OIDC & Trusted Publishing Setup
@@ -108,7 +108,7 @@ crates.io supports **Trusted Publishing** (RFC #3691). Instead of a long-lived `
 2. Go to `https://crates.io/crates/<crate-name>/settings` → **Trusted Publishing**.
 3. Click **Add** → select **GitHub**.
 4. Enter:
-   - Repository owner: `dipankar`
+   - Repository owner: `local-llm-net`
    - Repository name: `dscode`
    - Workflow: `publish-crates.yml`
    - Environment: `release` (optional, but recommended)
@@ -136,7 +136,7 @@ PyPI supports **Trusted Publishing** (OIDC). No API tokens are stored in GitHub 
 2. Click **Add**.
 3. Enter:
    - Publisher: `GitHub`
-   - Owner: `dipankar`
+   - Owner: `local-llm-net`
    - Repository name: `dscode`
    - Workflow name: `publish-python.yml`
    - Environment name: `release` (optional)
@@ -148,7 +148,7 @@ PyPI supports **Trusted Publishing** (OIDC). No API tokens are stored in GitHub 
 2. Click **Add**.
 3. Enter:
    - Publisher: `GitHub`
-   - Owner: `dipankar`
+   - Owner: `local-llm-net`
    - Repository name: `dscode`
    - Workflow name: `publish-python.yml`
    - Environment name: `release` (optional)

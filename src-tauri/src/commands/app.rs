@@ -45,7 +45,7 @@ pub async fn check_app_update() -> Result<UpdateStatus, String> {
         .timeout(std::time::Duration::from_secs(10))
         .build()
         .map_err(|e| e.to_string())?
-        .get("https://api.github.com/repos/dmware-net/dscode/releases/latest")
+        .get("https://api.github.com/repos/local-llm-net/dscode/releases/latest")
         .send()
         .await
         .and_then(reqwest::Response::error_for_status)
@@ -58,7 +58,7 @@ pub async fn check_app_update() -> Result<UpdateStatus, String> {
 
 #[tauri::command]
 pub async fn open_app_releases() -> Result<(), String> {
-    open_page("https://github.com/dmware-net/dscode/releases/latest")
+    open_page("https://github.com/local-llm-net/dscode/releases/latest")
 }
 
 #[tauri::command]
