@@ -4,8 +4,13 @@ import { writable } from 'svelte/store';
 import { dispatchWindowEvent, WindowEventName } from './contracts/events';
 
 export type Mode = 'Ask' | 'Plan' | 'Edit';
-export type Draft = {mode: Mode; prompt: string; attachment?: Attachment; error?: string; fresh?: boolean};
+export type Draft = {mode: Mode; prompt: string; attachment?: Attachment; error?: string; fresh?: boolean; agent?: boolean};
 export const clowdDraft = writable<Draft | null>(null);
+
+export function openAgent(prompt = '') {
+  clowdDraft.set({mode: 'Ask', prompt, fresh: true, agent: true});
+  dispatchWindowEvent(WindowEventName.openClowd);
+}
 
 export function openDraft(mode: Mode, prompt: string, instance?: editor.ICodeEditor | null) {
   try {

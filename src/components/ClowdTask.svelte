@@ -3,6 +3,7 @@
   import { Channel, invoke } from '@tauri-apps/api/core';
   import { ArrowUp, Copy, Download, FileCode, RefreshCw, Sparkles, Square, TextSelect, X, MessageSquare, ListChecks, Pencil } from 'lucide-svelte';
   import { editorStore } from '../stores/editor';
+  import ProjectAgent from './ProjectAgent.svelte';
   import { showDiff, closeDiff } from '../stores/diffViewer';
   import { applyReplacement, captureSelection, conversation, currentSelection, planSteps, replacement, type Attachment, type Turn, type Mode, type Draft } from '../lib/clowd';
 
@@ -20,6 +21,12 @@
   let prompt = '';
   let attachment: Attachment | undefined;
   let mode: Mode = 'Ask';
+  let agent = false;
+  let agentMounted = false;
+  let agentRunning = false;
+  let agentStatus = '';
+  let goal = '';
+  $: if (agent) agentMounted = true;
   const modes = [
     {name: 'Ask', icon: MessageSquare, hint: 'Ask a question…'},
     {name: 'Plan', icon: ListChecks, hint: 'What do you want to build?'},
@@ -28,7 +35,10 @@
   $: edit = mode === 'Edit';
   $: hint = modes.find(item => item.name === mode)!.hint;
   $: if (visible && draft && !active) {
-    if (prompt.trim() && draft.prompt && draft.prompt !== prompt) {
+    agent = !!draft.agent;
+    if (agent) {
+      goal = draft.prompt;
+    } else if (prompt.trim() && draft.prompt && draft.prompt !== prompt) {
       notice = 'Your draft is still here. Send it or clear it before starting another task.';
     } else {
       mode = draft.mode;
@@ -49,13 +59,13 @@
   let input: HTMLTextAreaElement;
   let follow = true;
 
-  $: running = !!active;
-  $: title = (history[0]?.prompt || prompt.trim() || attachment?.name || '').split('\n')[0].slice(0, 80);
-  $: status = active ? 'Generating' : prompt.trim() || attachment ? 'Draft'
+  $: running = !!active || agentRunning;
+  $: title = ((agent && goal.trim()) || history[0]?.prompt || prompt.trim() || attachment?.name || goal.trim()).split('\n')[0].slice(0, 80);
+  $: status = agent ? agentStatus || 'Agent task' : active ? 'Generating' : prompt.trim() || attachment ? 'Draft'
     : steps.length ? `${steps.filter(step => step.done).length}/${steps.length} marked done`
-    : history.length ? `${history.length} ${history.length === 1 ? 'reply' : 'replies'}` : '';
+    : history.length ? `${history.length} ${history.length === 1 ? 'reply' : 'replies'}` : agentMounted ? 'Agent task' : '';
   onDestroy(() => { if (active) void stop(); });
-  $: if (visible && ready && input) input.focus();
+  $: if (visible && ready && input && !agent) input.focus();
   $: if (visible) void scroll();
 
   async function download() {
@@ -166,6 +176,19 @@
 </script>
 
 <div class="task" hidden={!visible}>
+  <div class="modes switch" role="group" aria-label="Task view">
+    <button aria-pressed={!agent} disabled={running} on:click={() => agent = false}>Chat</button>
+    <button aria-pressed={agent} disabled={running} on:click={() => {
+      if (!goal) goal = prompt;
+      agent = true;
+    }}>Agent</button>
+  </div>
+  {#if agentMounted}
+    <div class="agent" hidden={!agent}>
+      <ProjectAgent {ready} {busy} bind:goal bind:running={agentRunning} bind:status={agentStatus} />
+    </div>
+  {/if}
+  {#if !agent}
   {#if plan && steps.length}
     <details class="tracker" bind:open={expanded}>
       <summary>Plan · {steps.filter(step => step.done).length} of {steps.length} marked done</summary>
@@ -276,10 +299,13 @@
       <small>{busy && !active ? 'Clowd is answering another task. You can draft here while it finishes.' : edit && !attachment ? 'Attach a selection or file to edit.' : history.length ? `Local · Up to ${Math.min(4, history.length)} previous exchanges in this task, including attachments.` : 'Local · Enter to send · Shift+Enter for a new line'}</small>
     </footer>
   {/if}
+  {/if}
 </div>
 
 <style>
   .task:not([hidden]) { display:flex; flex:1; min-height:0; flex-direction:column; }
+  .agent:not([hidden]) { display:flex; flex:1; min-height:0; flex-direction:column; }
+  .modes.switch { margin:6px 12px; background:var(--editor-bg); }
   .row, button { display:flex; align-items:center; gap:6px; }
   button { cursor:pointer; background:transparent; color:var(--color-text-secondary); border:0; border-radius:6px; padding:6px; font-size:12px; }
   button:hover { background:var(--color-bg-tertiary); color:var(--color-text); }

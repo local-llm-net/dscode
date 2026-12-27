@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ArrowUpRight, Blocks, FolderOpen, Search, SquareTerminal, SlidersHorizontal, Sparkles, ListChecks, MessageSquare } from 'lucide-svelte';
-  import { openDraft, type Mode } from '../lib/clowd';
+  import { openAgent, openDraft, type Mode } from '../lib/clowd';
   import { workspaceStore } from '../stores/workspace';
   import { handleOpenFolderDialog } from '../stores/session';
   import { executeCommand } from '../lib/command-dispatcher';
@@ -49,6 +49,7 @@
       <div class="choices">
         <button on:click={() => start('Ask')}><MessageSquare size={14} />Ask Clowd</button>
         <button on:click={() => start('Plan')}><ListChecks size={14} />Plan a change</button>
+        <button on:click={() => openAgent(idea.trim())}><Sparkles size={14} />Agent</button>
       </div>
     </div>
     {#if folder}

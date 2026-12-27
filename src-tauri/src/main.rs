@@ -54,6 +54,8 @@ fn main() {
             clowd_status,
             clowd_chat,
             stop_clowd,
+            agent_read,
+            agent_test,
             start_extension_host,
             get_extensions_dir,
             install_extension,

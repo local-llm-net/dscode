@@ -4,7 +4,7 @@ import { get } from 'svelte/store';
 import { invoke } from '@tauri-apps/api/core';
 import { diffStore } from '../stores/diffViewer';
 import Clowd from './Clowd.svelte';
-import { clowdDraft, openDraft } from '../lib/clowd';
+import { clowdDraft, openAgent, openDraft } from '../lib/clowd';
 
 const editor = vi.hoisted(() => {
   const model = {
@@ -90,8 +90,22 @@ it('keeps an editor task through lazy loading and reconnect, without sending it'
   expect(document.querySelector('details pre')?.textContent).toBe('x++');
   expect(document.querySelector('button[aria-label="Send"]')?.hasAttribute('disabled')).toBe(true);
   await click('Reconnect');
-  expect(document.querySelector('.modes [aria-pressed=true]')?.textContent?.trim()).toBe('Edit');
+  expect(document.querySelector('.composer .modes [aria-pressed=true]')?.textContent?.trim()).toBe('Edit');
   expect(vi.mocked(invoke).mock.calls.map(call => call[0])).toEqual(['clowd_status', 'clowd_status']);
+});
+
+it('routes a welcome goal to a fresh agent task without sharing the previous draft', async () => {
+  vi.mocked(invoke).mockResolvedValue(undefined);
+  await mount();
+  await click('Explain this code');
+  openAgent('Improve the counter');
+  await tick();
+  await tick();
+  expect(document.querySelector<HTMLTextAreaElement>('[aria-label="Agent goal"]')?.value).toBe('Improve the counter');
+  expect(invoke).toHaveBeenCalledTimes(1);
+  await click('Switch tasks');
+  await click('Open task 1');
+  expect(document.querySelector<HTMLTextAreaElement>('.task:not([hidden]) textarea')?.value).toBe('Explain this code');
 });
 
 it('turns a file plan into a separate editable request before reviewing the diff', async () => {

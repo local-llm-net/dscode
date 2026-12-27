@@ -6,6 +6,7 @@ export interface DiffState {
   modifiedContent: string;
   language: string;
   apply?: () => void;
+  applyLabel?: string;
 }
 
 export const diffStore = writable<DiffState | null>(null);

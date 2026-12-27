@@ -18,7 +18,7 @@
       <div class="diff-toolbar">
         <span class="diff-title">{diffState.filePath}</span>
         {#if diffState.apply}
-          <button class="accept" on:click={diffState.apply}>Apply selection edit</button>
+          <button class="accept" on:click={diffState.apply}>{diffState.applyLabel ?? 'Apply selection edit'}</button>
         {/if}
         <button class="diff-close" on:click={closeDiff} title="Close">&times;</button>
       </div>

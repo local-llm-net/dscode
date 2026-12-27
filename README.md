@@ -11,6 +11,12 @@
 
 ### Local AI with Clowd
 
+Choose **Agent** on the welcome screen or in a Clowd task. Open a folder, describe a goal, and choose **Find relevant files**. DSCode ranks up to 1,000 indexed paths and preselects up to six source files. Review the list before choosing **Run agent**. You can select up to eight files. Clowd receives their relative paths and can request saved contents within that scope. Each file is limited to 32 KiB, each prompt to 64 KiB and each run to five model calls. Chat attachments and unsaved buffers are excluded.
+
+Choose **Review** on each proposal. **Apply and save file** checks the editor and saved text again before making an undoable edit. A batch can be partially applied; skip unwanted files or rescan to start over. Changes are limited to existing source files. The agent cannot create or delete files or provide terminal commands.
+
+**Verify saved files** detects common JavaScript, Rust, Go and Python test commands. Each run asks for approval and executes project code with your user permissions. Only run tests in trusted folders. DSCode shows the exit status and the last 16 KiB of each output stream locally, with a five-minute timeout. Test output is not sent to the model.
+
 Open **Clowd** in the toolbar or press **Ctrl+Shift+I** (**Cmd+Shift+I** on macOS). Choose [Get Clowd](https://github.com/local-llm-net/clowd/releases/latest) to download the optional companion. In Clowd, load a chat model under **Models**, then choose **Coding → API Server → Start Server**. Return to DSCode and select **Reconnect**.
 
 Start on the welcome screen or right-click selected code in either editor pane. **Ask** answers questions, **Plan** proposes steps, and **Edit** drafts a replacement. Press **Ctrl+I** (**Cmd+I** on macOS) on a selection to draft an edit directly. From a plan, choose **Draft edit**, check the attached code, adjust the prompt, then send it. **Review edit** opens a diff. Applying the change creates one undo step.

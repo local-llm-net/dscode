@@ -112,7 +112,7 @@
       <p>{tasks.length === 6 ? 'Delete a task to make room. ' : ''}Tasks stay in memory until you quit or reload DSCode.</p>
     </section>
   {:else if running && running.id !== selected}
-    <button class="progress" on:click={() => running && select(running.id)}>Generating · <span>{running.title}</span></button>
+    <button class="progress" on:click={() => running && select(running.id)}>{running.status} · <span>{running.title}</span></button>
   {/if}
   {#each tasks as task (task.id)}
     <ClowdTask visible={visible && task.id === selected} {ready} {checking} {problem} {connect}
