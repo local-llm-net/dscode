@@ -55,6 +55,14 @@ describe('SemanticTokensBuilder', () => {
       expect(builder.build().data).toHaveLength(0);
     });
 
+    it('encodes up to 32 modifiers and rejects one past them', () => {
+      const names = Array.from({ length: 33 }, (_, i) => `m${i}`);
+      const builder = new SemanticTokensBuilder(new SemanticTokensLegend(['type'], names));
+      builder.push(new Range(0, 0, 0, 4), 'type', ['m31']);
+      expect(() => builder.push(new Range(0, 6, 0, 9), 'type', ['m32'])).toThrow('"m32"');
+      expect(Array.from(builder.build().data)).toEqual([0, 0, 4, 0, 0x80000000]);
+    });
+
     it('rejects a range over several lines, and a named type without a legend', () => {
       const range = new Range(0, 0, 1, 4);
       expect(() => new SemanticTokensBuilder(legend).push(range, 'fn')).toThrow('multiple lines');

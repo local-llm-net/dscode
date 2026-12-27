@@ -581,6 +581,10 @@ export class SemanticTokensBuilder {
       if (bit === -1) {
         throw new Error(`Token modifier "${name}" is not in the provided legend`);
       }
+      // Modifiers are encoded as the bits of one 32-bit number.
+      if (bit >= 32) {
+        throw new Error(`Token modifier "${name}" is past the 32 modifiers a token can encode`);
+      }
       modifiers |= 1 << bit;
     }
 
