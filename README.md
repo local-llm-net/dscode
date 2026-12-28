@@ -30,6 +30,42 @@ Use **+** to start a separate task. Open the task switcher below the Clowd heade
 
 DSCode checks `127.0.0.1:11435/health` and uses the model loaded in Clowd. If API authentication is enabled, set `CLOWD_API_KEY` in DSCode's environment before starting the editor.
 
+### Connect coding agents and Claude Desktop
+
+**Use an external ACP agent in DSCode.** Open a project and choose **Clowd → ACP**. Clowd can be offline. Enter the adapter's arguments as a JSON array (for example `["--acp"]` if required), select **Connect agent**, then pick its executable. Authenticate with the adapter beforehand. DSCode opens one ACP v1 stdio session, shows text and tool updates, and lets you inspect diffs and allow individual permission requests. Stop requests cancellation; Disconnect, Back and workspace changes end the session. Only run trusted executables: they inherit your account permissions and can independently access files, run commands or contact cloud services. DSCode does not grant persistent permissions or provide terminal or filesystem RPCs.
+
+**Use DSCode from another ACP client.** Configure a custom stdio agent with the command and arguments below. Substitute absolute installation and project paths, and use the same project folder as the client's working directory. The Windows per-user installation includes `node.exe` and `extension-host/dist/bridge.cjs`. From source, run `npm ci` and `npm run build` in `extension-host` and use Node 20.19+.
+
+```json
+{
+  "command": "C:\\Users\\you\\AppData\\Local\\DSCode\\node.exe",
+  "args": [
+    "C:\\Users\\you\\AppData\\Local\\DSCode\\extension-host\\dist\\bridge.cjs",
+    "acp", "C:\\work\\demo", "src/main.ts", "README.md"
+  ]
+}
+```
+
+Start Clowd's local API as described above. Pass `CLOWD_API_KEY` in the bridge process environment if needed. Without file arguments the agent answers text prompts. With files it can inspect approved sources and return ACP diff previews. It keeps up to six sessions in memory, accepts text prompts up to 16 KiB, and allows five model calls per turn. Additional directories and nested MCP servers are unsupported.
+
+**Expose project tools to Claude Desktop.** Merge this entry into `mcpServers` in `claude_desktop_config.json` and restart the client:
+
+```json
+{
+  "mcpServers": {
+    "dscode": {
+      "command": "C:\\Users\\you\\AppData\\Local\\DSCode\\node.exe",
+      "args": [
+        "C:\\Users\\you\\AppData\\Local\\DSCode\\extension-host\\dist\\bridge.cjs",
+        "mcp", "C:\\work\\demo", "src/main.ts", "README.md"
+      ]
+    }
+  }
+}
+```
+
+MCP provides `list_sources`, `read_source` and `preview_edit` without Clowd. Both bridges run independently of the editor, work with saved files only and never write changes or run project commands. Listing a file authorizes access for the lifetime of the process. Choose up to eight existing UTF-8 source files (at least one for MCP), each up to 32 KiB, using relative paths with forward slashes. Hidden, linked and sensitive-looking paths are excluded. Check file contents before sharing: the receiving client may send them to a remote model.
+
 **Ecosystem**
 
 [![crates.io: dscode-core](https://img.shields.io/crates/v/dscode-core?label=dscode-core)](https://crates.io/crates/dscode-core)

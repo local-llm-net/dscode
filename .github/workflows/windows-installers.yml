@@ -25,6 +25,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: npm ci
       - run: npm --prefix extension-host ci --ignore-scripts
+      - run: npm --prefix extension-host run test:bridge
       - shell: bash
         run: bash scripts/download-node.sh --host
       - run: npm run installers:windows

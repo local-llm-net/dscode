@@ -8,7 +8,7 @@ use tokio::{io::AsyncReadExt, process::Command, sync::RwLock};
 type Validator<'a> = State<'a, Arc<RwLock<PathValidator>>>;
 type Session<'a> = State<'a, Arc<RwLock<SessionManager>>>;
 
-async fn workspace(root: String, session: &Session<'_>, validator: &Validator<'_>) -> Result<PathBuf, String> {
+pub(super) async fn workspace(root: String, session: &Session<'_>, validator: &Validator<'_>) -> Result<PathBuf, String> {
     let folders = session.read().await.get_state().await.workspace_folders;
     let validator = validator.read().await.clone();
     tokio::task::spawn_blocking(move || {

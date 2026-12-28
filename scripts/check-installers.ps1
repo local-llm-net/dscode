@@ -34,7 +34,7 @@ function Assert-InstalledVersion($expected) {
 }
 
 function Test-Runtime($folder) {
-    foreach ($file in 'dscode.exe','node.exe','allowed-hashes.json','extension-host\package.json','extension-host\dist\main.js') {
+    foreach ($file in 'dscode.exe','node.exe','allowed-hashes.json','extension-host\package.json','extension-host\dist\main.js','extension-host\dist\bridge.cjs') {
         if (!(Test-Path -LiteralPath "$folder\$file" -PathType Leaf)) { throw "Missing $folder\$file" }
     }
     $hash = (Get-FileHash "$folder\node.exe").Hash

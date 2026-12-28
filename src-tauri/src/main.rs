@@ -31,6 +31,7 @@ fn main() {
 
     bootstrap::configure_builder(tauri::Builder::default(), lsp_manager)
         .manage(ClowdSession::default())
+        .manage(AcpProcess::default())
         .invoke_handler(tauri::generate_handler![
             read_file,
             write_file,
@@ -56,6 +57,9 @@ fn main() {
             stop_clowd,
             agent_read,
             agent_test,
+            acp_launch,
+            acp_send,
+            acp_stop,
             start_extension_host,
             get_extensions_dir,
             install_extension,

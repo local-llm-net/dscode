@@ -49,7 +49,9 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm run build:bridge",
+    "build:bridge": "esbuild bridge.mjs --bundle --platform=node --target=node20 --outfile=dist/bridge.cjs",
+    "test:bridge": "npm run build:bridge && node --test bridge.test.mjs",
     "dev": "tsc --watch",
     "start": "node dist/main.js",
     "test": "jest",
@@ -63,10 +65,14 @@
     "@types/node": "^20.11.5"
   },
   "devDependencies": {
+    "@agentclientprotocol/sdk": "2.16.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@types/jest": "^30.0.0",
+    "esbuild": "0.28.2",
     "jest": "^30.2.0",
     "ts-jest": "^29.4.4",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "typescript": ">=4.7.0"

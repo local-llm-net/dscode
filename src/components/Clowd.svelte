@@ -3,6 +3,7 @@
   import { invoke } from '@tauri-apps/api/core';
   import { ChevronDown, ListChecks, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-svelte';
   import ClowdTask from './ClowdTask.svelte';
+  import AcpPanel from './AcpPanel.svelte';
   import { clowdDraft, type Draft } from '../lib/clowd';
 
   export let visible: boolean;
@@ -15,6 +16,7 @@
   let tasks = [newTask()];
   let selected = tasks[0].id;
   let expanded = false;
+  let external = false;
   let deleting = 0;
   let toggle: HTMLButtonElement;
   $: current = tasks.find(task => task.id === selected)!;
@@ -22,6 +24,7 @@
   $: if ($clowdDraft && visible) routeDraft($clowdDraft);
 
   function routeDraft(draft: Draft) {
+    external = false;
     clowdDraft.set(null);
     if (current.running || (draft.fresh && current.status)) {
       if (tasks.length >= 6) {
@@ -59,6 +62,7 @@
   }
 
   function create() {
+    external = false;
     if (tasks.length >= 6) {
       expanded = true;
       return;
@@ -84,10 +88,14 @@
   <header>
     <Sparkles size={16} /><strong>Clowd</strong>
     <span class:online={ready}>{checking ? 'Checking…' : ready ? 'Local' : 'Offline'}</span>
+    <button aria-pressed={external} title="External ACP agent" on:click={() => external = !external}>{external ? 'Back' : 'ACP'}</button>
     <button title="New task" aria-label="New task" on:click={create}><Plus size={17} /></button>
     <button title="Check connection" aria-label="Check connection" disabled={checking || !!running} on:click={connect}><RefreshCw size={14} /></button>
     <button title="Hide Clowd" aria-label="Hide Clowd" on:click={onClose}><X size={16} /></button>
   </header>
+  {#if external}
+    <AcpPanel />
+  {:else}
   <button class="toggle" bind:this={toggle} aria-label="Switch tasks" aria-expanded={expanded} on:click={() => { expanded = !expanded; deleting = 0; }}>
     <ListChecks size={15} /><span>{current.title || `Task ${current.id}`}</span>
     <small>{tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}</small><ChevronDown size={14} />
@@ -114,8 +122,9 @@
   {:else if running && running.id !== selected}
     <button class="progress" on:click={() => running && select(running.id)}>{running.status} · <span>{running.title}</span></button>
   {/if}
+  {/if}
   {#each tasks as task (task.id)}
-    <ClowdTask visible={visible && task.id === selected} {ready} {checking} {problem} {connect}
+    <ClowdTask visible={visible && !external && task.id === selected} {ready} {checking} {problem} {connect}
       busy={!!running} bind:draft={task.draft} bind:title={task.title} bind:status={task.status} bind:running={task.running} />
   {/each}
 </aside>
