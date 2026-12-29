@@ -33,7 +33,8 @@ pub struct SearchOptions {
 
 fn globs(patterns: Option<&str>) -> Result<GlobSet, String> {
     let mut builder = GlobSetBuilder::new();
-    for pattern in patterns.unwrap_or_default().split(',').map(str::trim).filter(|s| !s.is_empty()) {
+    for pattern in patterns.unwrap_or_default().split(',').map(str::trim).filter(|s| !s.is_empty())
+    {
         builder.add(Glob::new(pattern).map_err(|e| e.to_string())?);
     }
     builder.build().map_err(|e| e.to_string())
@@ -46,11 +47,8 @@ fn perform_search(
     if !root.is_dir() || options.query.is_empty() {
         return Err("Choose a workspace folder and enter a search term".into());
     }
-    let mut pattern = if options.use_regex {
-        options.query.clone()
-    } else {
-        regex::escape(&options.query)
-    };
+    let mut pattern =
+        if options.use_regex { options.query.clone() } else { regex::escape(&options.query) };
     if options.whole_word {
         pattern = format!(r"\b(?:{pattern})\b");
     }
@@ -70,7 +68,8 @@ fn perform_search(
         .hidden(false)
         .require_git(false)
         .filter_entry(|entry| {
-            entry.depth() == 0 || !matches!(entry.file_name().to_str(), Some(".git" | "node_modules" | "target"))
+            entry.depth() == 0
+                || !matches!(entry.file_name().to_str(), Some(".git" | "node_modules" | "target"))
         })
         .build();
     for entry in walker.flatten() {
@@ -86,32 +85,37 @@ fn perform_search(
             continue;
         }
         let relative = relative.to_string_lossy();
-        let _ = searcher.search_path(&line_matcher, path, UTF8(|lnum, line| {
-            let text = line.trim_end_matches(['\r', '\n']);
-            let mut last = 0;
-            let mut column = 1;
-            let _ = line_matcher.find_iter(text.as_bytes(), |found| {
-                if !text.is_char_boundary(found.start()) || !text.is_char_boundary(found.end()) {
-                    return true;
-                }
-                bytes += text.len();
-                if bytes > 16 * 1024 * 1024 {
-                    return false;
-                }
-                column += text[last..found.start()].encode_utf16().count();
-                last = found.start();
-                results.push(SearchResult {
-                    path: relative.to_string(),
-                    line: lnum as usize,
-                    column,
-                    text: text.to_owned(),
-                    r#match: text[found.start()..found.end()].to_owned(),
-                    offset: found.start(),
+        let _ = searcher.search_path(
+            &line_matcher,
+            path,
+            UTF8(|lnum, line| {
+                let text = line.trim_end_matches(['\r', '\n']);
+                let mut last = 0;
+                let mut column = 1;
+                let _ = line_matcher.find_iter(text.as_bytes(), |found| {
+                    if !text.is_char_boundary(found.start()) || !text.is_char_boundary(found.end())
+                    {
+                        return true;
+                    }
+                    bytes += text.len();
+                    if bytes > 16 * 1024 * 1024 {
+                        return false;
+                    }
+                    column += text[last..found.start()].encode_utf16().count();
+                    last = found.start();
+                    results.push(SearchResult {
+                        path: relative.to_string(),
+                        line: lnum as usize,
+                        column,
+                        text: text.to_owned(),
+                        r#match: text[found.start()..found.end()].to_owned(),
+                        offset: found.start(),
+                    });
+                    results.len() < limit
                 });
-                results.len() < limit
-            });
-            Ok(results.len() < limit && bytes <= 16 * 1024 * 1024)
-        }));
+                Ok(results.len() < limit && bytes <= 16 * 1024 * 1024)
+            }),
+        );
         if bytes > 16 * 1024 * 1024 {
             return Err("Search results exceed 16 MiB. Narrow the search.".into());
         }
@@ -133,7 +137,9 @@ pub async fn search_in_files(
     .map_err(|e| e.to_string())?
 }
 
-fn replace_matches(content: &str, matches: &[SearchResult], replacement: &str) -> Result<String, String> {
+fn replace_matches(
+    content: &str, matches: &[SearchResult], replacement: &str,
+) -> Result<String, String> {
     let mut lines = content.split_inclusive('\n');
     let mut line_number = 0;
     let mut line = "";
@@ -219,7 +225,10 @@ mod tests {
         assert_eq!(hits[0].column, 4);
         assert_eq!(hits[1].column, 8);
         assert_eq!(hits[0].path, "test.ts");
-        assert_eq!(replace_matches(content, &hits, "cat!").unwrap(), "😀 cat! cat! scatter\r\ncat!\r\n");
+        assert_eq!(
+            replace_matches(content, &hits, "cat!").unwrap(),
+            "😀 cat! cat! scatter\r\ncat!\r\n"
+        );
         assert!(replace_matches("changed", &hits, "x").is_err());
         assert_eq!(perform_search(root, &options, &validator, 1).unwrap().len(), 1);
     }

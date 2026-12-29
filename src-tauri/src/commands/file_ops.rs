@@ -53,8 +53,11 @@ pub async fn write_file(
     drop(validator);
     tokio::task::spawn_blocking(move || {
         let new_file = !Path::new(&path_str).exists();
-        fs::write(&path_str, content).map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))?;
-        if new_file || Path::new(&path_str).file_name().is_some_and(|n| n == ".gitignore" || n == ".ignore") {
+        fs::write(&path_str, content)
+            .map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))?;
+        if new_file
+            || Path::new(&path_str).file_name().is_some_and(|n| n == ".gitignore" || n == ".ignore")
+        {
             invalidate_file_index();
         }
         Ok(())
@@ -254,7 +257,9 @@ pub async fn create_file(
             fs::create_dir_all(parent)
                 .map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))?;
         }
-        fs::File::create_new(&path_str).map(|_| invalidate_file_index()).map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))
+        fs::File::create_new(&path_str)
+            .map(|_| invalidate_file_index())
+            .map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))
     })
     .await
     .map_err(|e| format!("Task failed: {}", e))?
@@ -293,7 +298,9 @@ pub async fn delete_file(
         if Path::new(&path_str).is_dir() {
             return Err("Path is a directory, not a file".to_string());
         }
-        fs::remove_file(&path_str).inspect(|_| invalidate_file_index()).map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))
+        fs::remove_file(&path_str)
+            .inspect(|_| invalidate_file_index())
+            .map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))
     })
     .await
     .map_err(|e| format!("Task failed: {}", e))?
@@ -314,7 +321,9 @@ pub async fn delete_folder(
         if !Path::new(&path_str).is_dir() {
             return Err("Path is not a directory".to_string());
         }
-        fs::remove_dir_all(&path_str).inspect(|_| invalidate_file_index()).map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))
+        fs::remove_dir_all(&path_str)
+            .inspect(|_| invalidate_file_index())
+            .map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))
     })
     .await
     .map_err(|e| format!("Task failed: {}", e))?
@@ -338,7 +347,9 @@ pub async fn rename_path(
         if Path::new(&new_str).exists() {
             return Err("Destination path already exists".to_string());
         }
-        fs::rename(&old_str, &new_str).inspect(|_| invalidate_file_index()).map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))
+        fs::rename(&old_str, &new_str)
+            .inspect(|_| invalidate_file_index())
+            .map_err(|e| PathValidator::sanitize_error(&format!("{}", e)))
     })
     .await
     .map_err(|e| format!("Task failed: {}", e))?
@@ -367,7 +378,8 @@ fn walk_files(root: &Path) -> impl Iterator<Item = IndexedFile> + '_ {
     ignore::WalkBuilder::new(root)
         .require_git(false)
         .filter_entry(|entry| {
-            entry.depth() == 0 || !matches!(entry.file_name().to_str(), Some("node_modules" | "target"))
+            entry.depth() == 0
+                || !matches!(entry.file_name().to_str(), Some("node_modules" | "target"))
         })
         .build()
         .flatten()
@@ -402,18 +414,27 @@ fn best_matches<T: std::borrow::Borrow<IndexedFile>>(
             4
         };
         let candidate = (score, file.relative.len(), &file.relative);
-        if best.len() < max || best.peek().is_some_and(|(s, len, path)| candidate < (*s, *len, path)) {
+        if best.len() < max
+            || best.peek().is_some_and(|(s, len, path)| candidate < (*s, *len, path))
+        {
             best.push((score, file.relative.len(), file.relative.clone()));
             if best.len() > max {
                 best.pop();
             }
         }
     }
-    best.into_sorted_vec().into_iter().map(|(_, _, relative)| FileSearchResult {
-        name: Path::new(&relative).file_name().unwrap_or_default().to_string_lossy().into_owned(),
-        path: root.join(relative).to_string_lossy().into_owned(),
-        node_type: "file".into(),
-    }).collect()
+    best.into_sorted_vec()
+        .into_iter()
+        .map(|(_, _, relative)| FileSearchResult {
+            name: Path::new(&relative)
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned(),
+            path: root.join(relative).to_string_lossy().into_owned(),
+            node_type: "file".into(),
+        })
+        .collect()
 }
 
 #[tauri::command]
@@ -426,11 +447,16 @@ pub async fn search_files(
     let query = query.replace('\\', "/").to_lowercase();
     let input = root_path.clone();
     let root = tokio::task::spawn_blocking(move || validator.validate_file_path(&input))
-        .await.map_err(|e| e.to_string())??;
+        .await
+        .map_err(|e| e.to_string())??;
     let mut cache = FILE_INDEX.lock().await;
     let generation = GENERATION.load(std::sync::atomic::Ordering::Relaxed);
     let files = match cache.as_ref() {
-        Some(index) if index.generation == generation && index.root == root && index.built.elapsed() < Duration::from_secs(30) => {
+        Some(index)
+            if index.generation == generation
+                && index.root == root
+                && index.built.elapsed() < Duration::from_secs(30) =>
+        {
             index.files.clone()
         }
         _ => {
@@ -439,15 +465,24 @@ pub async fn search_files(
                 let mut files = Vec::new();
                 let mut bytes = 0;
                 for file in walk_files(&folder) {
-                    bytes += file.relative.capacity() + file.key.capacity() + std::mem::size_of::<IndexedFile>();
+                    bytes += file.relative.capacity()
+                        + file.key.capacity()
+                        + std::mem::size_of::<IndexedFile>();
                     if bytes > 48 * 1024 * 1024 {
                         return None;
                     }
                     files.push(file);
                 }
                 Some(Arc::new(files))
-            }).await.map_err(|e| e.to_string())?;
-            *cache = Some(FileIndex { generation, root: root.clone(), files: files.clone(), built: Instant::now() });
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            *cache = Some(FileIndex {
+                generation,
+                root: root.clone(),
+                files: files.clone(),
+                built: Instant::now(),
+            });
             files
         }
     };
@@ -456,7 +491,8 @@ pub async fn search_files(
         Some(files) => best_matches(files.iter(), Path::new(&root_path), &query, max),
         None => best_matches(walk_files(&root), Path::new(&root_path), &query, max),
     })
-        .await.map_err(|e| e.to_string())
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -482,12 +518,16 @@ mod tests {
     #[test]
     #[ignore = "manual cached Quick Open timing"]
     fn quick_open_cached_latency() {
-        let files = (0..100_000).map(|i| {
-            let relative = format!("packages/project-{}/src/module-{i}.ts", i % 500);
-            IndexedFile { key: relative.clone(), relative }
-        }).collect::<Vec<_>>();
+        let files = (0..100_000)
+            .map(|i| {
+                let relative = format!("packages/project-{}/src/module-{i}.ts", i % 500);
+                IndexedFile { key: relative.clone(), relative }
+            })
+            .collect::<Vec<_>>();
         let mut times = Vec::new();
-        for query in ["mod", "module-12", "mdl", "src/module", "missing"].into_iter().cycle().take(50) {
+        for query in
+            ["mod", "module-12", "mdl", "src/module", "missing"].into_iter().cycle().take(50)
+        {
             let start = Instant::now();
             let results = best_matches(files.iter(), Path::new("repo"), query, 100);
             times.push(start.elapsed());
@@ -502,7 +542,10 @@ mod tests {
         let files = ["src/main/foo.rs", "main.rs", "domain.rs", "main", "my_app_init_new.rs"]
             .map(|path| IndexedFile { relative: path.into(), key: path.into() });
         let found = best_matches(files.iter(), Path::new("repo"), "main", 3);
-        assert_eq!(found.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), ["main", "main.rs", "domain.rs"]);
+        assert_eq!(
+            found.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(),
+            ["main", "main.rs", "domain.rs"]
+        );
         assert_eq!(best_matches(files.iter(), Path::new("repo"), "main", 5).len(), 5);
         assert_eq!(best_matches(files.iter(), Path::new("repo"), "src/main", 1)[0].name, "foo.rs");
     }

@@ -302,73 +302,133 @@ impl StatusBarAlignment {
 #[serde(tag = "type", content = "data")]
 pub enum SessionEvent {
     /// Extension was installed
-    ExtensionInstalled { extension_id: String },
+    ExtensionInstalled {
+        extension_id: String,
+    },
 
     /// Extension was loaded/activated
-    ExtensionLoaded { extension_id: String },
+    ExtensionLoaded {
+        extension_id: String,
+    },
 
     /// Extension was unloaded/deactivated
-    ExtensionUnloaded { extension_id: String },
+    ExtensionUnloaded {
+        extension_id: String,
+    },
 
     /// Extension was deleted
-    ExtensionDeleted { extension_id: String },
+    ExtensionDeleted {
+        extension_id: String,
+    },
 
     /// Extension list changed
-    ExtensionsChanged { extensions: Vec<ExtensionInfo> },
+    ExtensionsChanged {
+        extensions: Vec<ExtensionInfo>,
+    },
 
     /// Workspace folder added
-    WorkspaceFolderAdded { path: PathBuf },
+    WorkspaceFolderAdded {
+        path: PathBuf,
+    },
 
     /// Workspace folder removed
-    WorkspaceFolderRemoved { path: PathBuf },
+    WorkspaceFolderRemoved {
+        path: PathBuf,
+    },
 
     /// Session state changed
-    StateChanged { state: SessionState },
+    StateChanged {
+        state: SessionState,
+    },
 
     /// Available commands changed
-    CommandsChanged { commands: Vec<String> },
+    CommandsChanged {
+        commands: Vec<String>,
+    },
 
     /// Status bar items changed
-    StatusBarItems { items: Vec<StatusBarItemState> },
+    StatusBarItems {
+        items: Vec<StatusBarItemState>,
+    },
 
     /// Window message request
-    WindowMessage { level: String, message: String, actions: Option<Vec<String>> },
+    WindowMessage {
+        level: String,
+        message: String,
+        actions: Option<Vec<String>>,
+    },
 
     /// Window message with actionable items (awaiting user response)
-    WindowActionRequest { id: String, level: String, message: String, actions: Vec<String> },
+    WindowActionRequest {
+        id: String,
+        level: String,
+        message: String,
+        actions: Vec<String>,
+    },
 
     /// Status bar transient message shown
-    StatusBarMessageShown { id: String, text: String },
+    StatusBarMessageShown {
+        id: String,
+        text: String,
+    },
 
     /// Status bar transient message cleared
-    StatusBarMessageCleared { id: String },
+    StatusBarMessageCleared {
+        id: String,
+    },
 
     /// Output channel registered
-    OutputChannelRegistered { channel: String },
+    OutputChannelRegistered {
+        channel: String,
+    },
 
     /// Output channel received new content
-    OutputChannelAppended { channel: String, value: String },
+    OutputChannelAppended {
+        channel: String,
+        value: String,
+    },
 
     /// Output channel cleared
-    OutputChannelCleared { channel: String },
+    OutputChannelCleared {
+        channel: String,
+    },
 
     /// Output channel disposed
-    OutputChannelDisposed { channel: String },
+    OutputChannelDisposed {
+        channel: String,
+    },
 
     /// Output channel visibility toggled
-    OutputChannelVisibility { channel: String, visible: bool },
+    OutputChannelVisibility {
+        channel: String,
+        visible: bool,
+    },
 
     /// Tree view reveal request from extension host
-    TreeViewReveal { view_id: String, element: Value, options: Value },
+    TreeViewReveal {
+        view_id: String,
+        element: Value,
+        options: Value,
+    },
 
     /// Configuration changed
-    ConfigurationChanged { section: Option<String>, key: Option<String> },
+    ConfigurationChanged {
+        section: Option<String>,
+        key: Option<String>,
+    },
 
     /// Document content changed
-    DocumentChanged { path: String, content: String },
+    DocumentChanged {
+        path: String,
+        content: String,
+    },
 
     /// Editor decorations updated
-    EditorDecorations { uri: String, key: String, decorations: Value },
+    EditorDecorations {
+        uri: String,
+        key: String,
+        decorations: Value,
+    },
 
     /// Quick pick selection required
     QuickPickRequest {
@@ -392,8 +452,15 @@ pub enum SessionEvent {
     },
 
     /// Execute command request from extension host
-    ExecuteCommandRequest { id: String, command: String, args: Vec<Value> },
-    EditorEditRequest { id: String, payload: Value },
+    ExecuteCommandRequest {
+        id: String,
+        command: String,
+        args: Vec<Value>,
+    },
+    EditorEditRequest {
+        id: String,
+        payload: Value,
+    },
 
     /// Language feature provider registered
     ProviderRegistered {
@@ -406,16 +473,27 @@ pub enum SessionEvent {
     },
 
     /// Language configuration changed
-    LanguageConfigurationChanged { language: String, configuration: Value },
+    LanguageConfigurationChanged {
+        language: String,
+        configuration: Value,
+    },
 
     /// Diagnostics updated
-    DiagnosticsUpdated { uri: String, diagnostics: Value },
+    DiagnosticsUpdated {
+        uri: String,
+        diagnostics: Value,
+    },
 
     /// Diagnostics cleared
-    DiagnosticsCleared { uri: String },
+    DiagnosticsCleared {
+        uri: String,
+    },
 
     /// Context key changed (setContext)
-    ContextChanged { key: String, value: Value },
+    ContextChanged {
+        key: String,
+        value: Value,
+    },
 
     /// Request to show an open-folder dialog (from extension host)
     OpenFolderDialog,
@@ -424,7 +502,9 @@ pub enum SessionEvent {
     OpenFileDialog,
 
     /// Request to open a specific folder path (from extension host)
-    OpenFolder { uri: String },
+    OpenFolder {
+        uri: String,
+    },
 }
 
 /// Central session manager
@@ -901,7 +981,12 @@ impl SessionManager {
         let mut watcher =
             notify::recommended_watcher(move |res: Result<Event, notify::Error>| match res {
                 Ok(event) => {
-                    if matches!(event.kind, EventKind::Create(_) | EventKind::Remove(_) | EventKind::Modify(ModifyKind::Name(_))) {
+                    if matches!(
+                        event.kind,
+                        EventKind::Create(_)
+                            | EventKind::Remove(_)
+                            | EventKind::Modify(ModifyKind::Name(_))
+                    ) {
                         crate::commands::invalidate_file_index();
                     }
                     let event_type = match event.kind {

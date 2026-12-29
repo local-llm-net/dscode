@@ -258,10 +258,16 @@ pub struct IconDefinition {
 
 impl ExtensionContributes {
     pub fn palette_when(&self, id: &str) -> Option<String> {
-        let enabled = self.commands.iter().find(|cmd| cmd.command == id)
-            .and_then(|cmd| cmd.enablement.clone()).filter(|s| !s.trim().is_empty());
+        let enabled = self
+            .commands
+            .iter()
+            .find(|cmd| cmd.command == id)
+            .and_then(|cmd| cmd.enablement.clone())
+            .filter(|s| !s.trim().is_empty());
         let mut conditions = Vec::new();
-        for item in self.menus.get("commandPalette").into_iter().flatten().filter(|item| item.command == id) {
+        for item in
+            self.menus.get("commandPalette").into_iter().flatten().filter(|item| item.command == id)
+        {
             let Some(condition) = item.when.as_deref().filter(|s| !s.trim().is_empty()) else {
                 return enabled;
             };
@@ -292,7 +298,10 @@ impl ExtensionContributes {
                     if let Some(menus) = field.as_object_mut() {
                         for menu in menus.values_mut() {
                             if let Some(items) = menu.as_array_mut() {
-                                items.retain(|item| serde_json::from_value::<MenuItemContribution>(item.clone()).is_ok());
+                                items.retain(|item| {
+                                    serde_json::from_value::<MenuItemContribution>(item.clone())
+                                        .is_ok()
+                                });
                             }
                         }
                     }
@@ -304,7 +313,9 @@ impl ExtensionContributes {
                                 item.as_object_mut().unwrap().remove("icon");
                             }
                         }
-                        items.retain(|item| serde_json::from_value::<CommandContribution>(item.clone()).is_ok());
+                        items.retain(|item| {
+                            serde_json::from_value::<CommandContribution>(item.clone()).is_ok()
+                        });
                     }
                 }
                 let single = serde_json::json!({(name): &field});

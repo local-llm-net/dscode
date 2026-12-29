@@ -3,16 +3,15 @@ use dscode_dap::DebugAdapterPool;
 use dscode_dap::{
     Breakpoint, DebugManager, DebugSession, DebugState, LaunchRequestArguments, SourceBreakpoint,
 };
+use serde_json::{json, Value};
 use std::sync::Mutex;
 use tauri::{Emitter, State};
-use serde_json::{json, Value};
 use tokio::sync::RwLock;
 
 #[tauri::command]
 pub async fn create_debug_session(
-    app: tauri::AppHandle,
-    debug_manager: State<'_, Mutex<DebugManager>>, debug_pool: State<'_, RwLock<DebugAdapterPool>>,
-    name: String, adapter_type: String,
+    app: tauri::AppHandle, debug_manager: State<'_, Mutex<DebugManager>>,
+    debug_pool: State<'_, RwLock<DebugAdapterPool>>, name: String, adapter_type: String,
 ) -> Result<String, String> {
     let pool = debug_pool.read().await;
     let (program, args) = match adapter_type.as_str() {
@@ -20,9 +19,12 @@ pub async fn create_debug_session(
         "node" => ("DSCODE_NODE_DAP", vec![]),
         _ => return Err("Unsupported debug adapter".into()),
     };
-    let executable = std::env::var(program).ok()
+    let executable = std::env::var(program)
+        .ok()
         .filter(|value| std::path::Path::new(value).is_absolute())
-        .ok_or_else(|| format!("Set {program} to an absolute executable path and restart DSCode."))?;
+        .ok_or_else(|| {
+            format!("Set {program} to an absolute executable path and restart DSCode.")
+        })?;
     pool.register_adapter(adapter_type.clone(), executable, args).await;
     let session_id = {
         let manager = debug_manager
@@ -42,7 +44,8 @@ pub async fn create_debug_session(
         let adapter = pool.create_session(session).await?;
         adapter.initialize().await?;
         Ok::<_, String>(adapter)
-    }.await;
+    }
+    .await;
     let adapter = match result {
         Ok(adapter) => adapter,
         Err(error) => {
@@ -74,7 +77,8 @@ pub async fn create_debug_session(
             }
             let _ = app.emit("debug-event", json!({"sessionId":id, "event":event}));
             if event["event"] == "terminated" {
-                let _ = app.state::<RwLock<DebugAdapterPool>>().read().await.stop_session(&id).await;
+                let _ =
+                    app.state::<RwLock<DebugAdapterPool>>().read().await.stop_session(&id).await;
                 if let Ok(manager) = app.state::<Mutex<DebugManager>>().lock() {
                     let _ = manager.terminate_session(&id);
                 }
@@ -129,7 +133,9 @@ pub async fn start_debugging(
             validator.validate_file_path(cwd)?;
         }
         Ok(config)
-    }).await.map_err(|e| e.to_string())??;
+    })
+    .await
+    .map_err(|e| e.to_string())??;
     let pool = debug_pool.read().await;
     let adapter = pool.get_adapter(&session_id).await.ok_or("Debug adapter unavailable")?;
     let mut arguments = serde_json::to_value(config).map_err(|e| e.to_string())?;
@@ -154,10 +160,11 @@ pub async fn start_debugging(
 
 #[tauri::command]
 pub async fn debug_inspect(
-    debug_pool: State<'_, RwLock<DebugAdapterPool>>, session_id: String,
-    command: String, mut arguments: Value,
+    debug_pool: State<'_, RwLock<DebugAdapterPool>>, session_id: String, command: String,
+    mut arguments: Value,
 ) -> Result<Value, String> {
-    let adapter = debug_pool.read().await.get_adapter(&session_id).await.ok_or("Debug session ended")?;
+    let adapter =
+        debug_pool.read().await.get_adapter(&session_id).await.ok_or("Debug session ended")?;
     if command == "stackTrace" {
         arguments["threadId"] = json!(adapter.thread_id());
     }

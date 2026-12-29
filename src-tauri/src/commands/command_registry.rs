@@ -248,14 +248,17 @@ impl CommandRegistry {
             ("tests", "Generate Tests for Selection"),
         ] {
             let id = format!("dscode.clowd.{action}");
-            commands.insert(id.clone(), CommandInfo {
-                id,
-                label: format!("Clowd: {title}"),
-                category: Some("Clowd".into()),
-                owner: "__builtin__".into(),
-                keybinding: (action == "edit").then(|| "Ctrl+I".into()),
-                when: Some("editorHasSelection".into()),
-            });
+            commands.insert(
+                id.clone(),
+                CommandInfo {
+                    id,
+                    label: format!("Clowd: {title}"),
+                    category: Some("Clowd".into()),
+                    owner: "__builtin__".into(),
+                    keybinding: (action == "edit").then(|| "Ctrl+I".into()),
+                    when: Some("editorHasSelection".into()),
+                },
+            );
         }
     }
 
