@@ -1,11 +1,11 @@
 // Command modules for Tauri IPC handlers
 // Each module handles a specific domain of editor operations
 
+mod acp;
 mod activity_bar_ops;
 mod activity_bar_registry;
-mod app;
 mod agent;
-mod acp;
+mod app;
 mod clowd;
 mod command_ops;
 mod command_registry;
@@ -50,11 +50,11 @@ mod window_ops;
 mod workspace_ops;
 mod workspace_registry;
 
+pub use acp::*;
 pub use activity_bar_ops::*;
 pub use activity_bar_registry::*;
-pub use app::*;
 pub use agent::*;
-pub use acp::*;
+pub use app::*;
 pub use clowd::*;
 pub use command_ops::*;
 pub use command_registry::*;

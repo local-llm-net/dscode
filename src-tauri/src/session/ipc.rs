@@ -204,7 +204,9 @@ impl SessionManager {
         let incoming = incoming_socket.clone();
         tokio::task::spawn_blocking(move || {
             host.blocking_lock().start(&extension_host_main_str, &outgoing, &incoming)
-        }).await.map_err(|e| e.to_string())??;
+        })
+        .await
+        .map_err(|e| e.to_string())??;
 
         {
             let mut outgoing = self.outgoing_socket.write().await;

@@ -9,8 +9,12 @@ use tracing::info;
 pub async fn active_editors_changed(
     uri: String, visible: Vec<String>, session: State<'_, Arc<RwLock<SessionManager>>>,
 ) -> Result<(), String> {
-    session.read().await.ipc_manager().request("main", "activeEditorChanged",
-        serde_json::json!({"uri":uri, "visible":visible})).await?;
+    session
+        .read()
+        .await
+        .ipc_manager()
+        .request("main", "activeEditorChanged", serde_json::json!({"uri":uri, "visible":visible}))
+        .await?;
     Ok(())
 }
 
@@ -29,7 +33,12 @@ pub async fn register_text_document(
             "isDirty": document.is_dirty,
             "text": text,
         });
-        session.read().await.ipc_manager().request("main", "textDocumentOpened", payload).await
+        session
+            .read()
+            .await
+            .ipc_manager()
+            .request("main", "textDocumentOpened", payload)
+            .await
             .map_err(|e| e.to_string())?;
     }
     Ok(())
@@ -42,8 +51,13 @@ pub async fn unregister_text_document(
     session: State<'_, Arc<RwLock<SessionManager>>>,
 ) -> Result<(), String> {
     registry.unregister_text_document(&uri).map_err(|e| e.to_string())?;
-    session.read().await.ipc_manager().request("main", "textDocumentClosed", serde_json::json!({ "uri": uri }))
-        .await.map_err(|e| e.to_string())?;
+    session
+        .read()
+        .await
+        .ipc_manager()
+        .request("main", "textDocumentClosed", serde_json::json!({ "uri": uri }))
+        .await
+        .map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -68,8 +82,13 @@ pub async fn mark_document_saved(
     session: State<'_, Arc<RwLock<SessionManager>>>,
 ) -> Result<(), String> {
     registry.mark_document_saved(&uri).map_err(|e| e.to_string())?;
-    session.read().await.ipc_manager().request("main", "textDocumentSaved", serde_json::json!({ "uri": uri }))
-        .await.map_err(|e| e.to_string())?;
+    session
+        .read()
+        .await
+        .ipc_manager()
+        .request("main", "textDocumentSaved", serde_json::json!({ "uri": uri }))
+        .await
+        .map_err(|e| e.to_string())?;
     Ok(())
 }
 

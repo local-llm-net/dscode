@@ -198,7 +198,8 @@ impl DebugAdapter {
         let mut cmd = TokioCommand::new(&self.adapter_command);
         #[cfg(windows)]
         cmd.creation_flags(0x0800_0000);
-        cmd.kill_on_drop(true).args(&self.adapter_args)
+        cmd.kill_on_drop(true)
+            .args(&self.adapter_args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -489,22 +490,24 @@ impl DebugAdapter {
 
     #[instrument(skip(self))]
     pub async fn initialize(&self) -> Result<Value, String> {
-        let capabilities = self.send_request(
-            "initialize",
-            Some(serde_json::json!({
-                "clientID": "dscode",
-                "clientName": "DSCode",
-                "adapterID": self.session.adapter_type,
-                "pathFormat": "path",
-                "linesStartAt1": true,
-                "columnsStartAt1": true,
-                "supportsVariableType": true,
-                "supportsVariablePaging": true,
-                "supportsRunInTerminalRequest": false,
-            })),
-        )
-        .await?;
-        *self.configuration_done.lock().await = capabilities["supportsConfigurationDoneRequest"] == true;
+        let capabilities = self
+            .send_request(
+                "initialize",
+                Some(serde_json::json!({
+                    "clientID": "dscode",
+                    "clientName": "DSCode",
+                    "adapterID": self.session.adapter_type,
+                    "pathFormat": "path",
+                    "linesStartAt1": true,
+                    "columnsStartAt1": true,
+                    "supportsVariableType": true,
+                    "supportsVariablePaging": true,
+                    "supportsRunInTerminalRequest": false,
+                })),
+            )
+            .await?;
+        *self.configuration_done.lock().await =
+            capabilities["supportsConfigurationDoneRequest"] == true;
         self.transition(DebugAdapterState::Configured).await?;
         Ok(capabilities)
     }
@@ -519,20 +522,32 @@ impl DebugAdapter {
 
     pub async fn inspect(&self, command: &str, arguments: Value) -> Result<Value, String> {
         match command {
-            "stackTrace" | "scopes" | "variables" | "evaluate" => self.send_request(command, Some(arguments)).await,
+            "stackTrace" | "scopes" | "variables" | "evaluate" => {
+                self.send_request(command, Some(arguments)).await
+            }
             _ => Err("Unsupported inspection request".into()),
         }
     }
 
-    pub async fn launch_configured(&self, configuration: Value, files: HashMap<String, Vec<crate::types::SourceBreakpoint>>) -> Result<(), String> {
+    pub async fn launch_configured(
+        &self,
+        configuration: Value,
+        files: HashMap<String, Vec<crate::types::SourceBreakpoint>>,
+    ) -> Result<(), String> {
         let configure = async {
-            tokio::time::timeout(std::time::Duration::from_secs(30), self.initialized.notified())
-                .await.map_err(|_| "Adapter did not signal initialization".to_string())?;
+            tokio::time::timeout(
+                std::time::Duration::from_secs(30),
+                self.initialized.notified(),
+            )
+            .await
+            .map_err(|_| "Adapter did not signal initialization".to_string())?;
             for (path, points) in files {
-                self.set_breakpoints(serde_json::json!({"path":path}), points).await?;
+                self.set_breakpoints(serde_json::json!({"path":path}), points)
+                    .await?;
             }
             if *self.configuration_done.lock().await {
-                self.send_request("configurationDone", Some(serde_json::json!({}))).await?;
+                self.send_request("configurationDone", Some(serde_json::json!({})))
+                    .await?;
             }
             Ok::<(), String>(())
         };
