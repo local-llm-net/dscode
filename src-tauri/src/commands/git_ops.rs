@@ -138,8 +138,12 @@ pub async fn git_status(repo_path: String) -> Result<GitStatus, String> {
         let branch = match repo.head() {
             Ok(head) => head.shorthand().unwrap_or("HEAD").to_owned(),
             Err(e) if e.code() == git2::ErrorCode::UnbornBranch => repo
-                .find_reference("HEAD").map_err(GitError::from)?
-                .symbolic_target().unwrap_or("HEAD").trim_start_matches("refs/heads/").to_owned(),
+                .find_reference("HEAD")
+                .map_err(GitError::from)?
+                .symbolic_target()
+                .unwrap_or("HEAD")
+                .trim_start_matches("refs/heads/")
+                .to_owned(),
             Err(e) => return Err(e.to_string()),
         };
 
@@ -154,8 +158,11 @@ pub async fn git_status(repo_path: String) -> Result<GitStatus, String> {
         for entry in statuses.iter() {
             let status = entry.status();
             let Some(path) = entry.path() else { continue };
-            let index = Status::INDEX_NEW | Status::INDEX_MODIFIED | Status::INDEX_DELETED
-                | Status::INDEX_RENAMED | Status::INDEX_TYPECHANGE;
+            let index = Status::INDEX_NEW
+                | Status::INDEX_MODIFIED
+                | Status::INDEX_DELETED
+                | Status::INDEX_RENAMED
+                | Status::INDEX_TYPECHANGE;
             for (staged, flags) in [(true, status & index), (false, status & !index)] {
                 let status = get_status_string(flags);
                 if !status.is_empty() {
@@ -176,7 +183,12 @@ pub async fn git_status(repo_path: String) -> Result<GitStatus, String> {
 fn get_status_string(status: Status) -> String {
     if status.contains(Status::INDEX_NEW) || status.contains(Status::WT_NEW) {
         "added".to_string()
-    } else if status.intersects(Status::INDEX_MODIFIED | Status::WT_MODIFIED | Status::INDEX_TYPECHANGE | Status::WT_TYPECHANGE) {
+    } else if status.intersects(
+        Status::INDEX_MODIFIED
+            | Status::WT_MODIFIED
+            | Status::INDEX_TYPECHANGE
+            | Status::WT_TYPECHANGE,
+    ) {
         "modified".to_string()
     } else if status.contains(Status::INDEX_DELETED) || status.contains(Status::WT_DELETED) {
         "deleted".to_string()
@@ -335,7 +347,9 @@ pub async fn git_stage_all(repo_path: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn git_diff_sources(repo_path: String, file_path: String, staged: bool) -> Result<(String, String), String> {
+pub async fn git_diff_sources(
+    repo_path: String, file_path: String, staged: bool,
+) -> Result<(String, String), String> {
     validate_file_path(&file_path)?;
     tokio::task::spawn_blocking(move || -> Result<_, GitError> {
         let repo = Repository::discover(repo_path)?;
@@ -345,9 +359,15 @@ pub async fn git_diff_sources(repo_path: String, file_path: String, staged: bool
             if blob.is_binary() {
                 return Err(GitError::OperationFailed("Binary file".into()));
             }
-            String::from_utf8(blob.content().to_vec()).map_err(|e| GitError::OperationFailed(e.to_string()))
+            String::from_utf8(blob.content().to_vec())
+                .map_err(|e| GitError::OperationFailed(e.to_string()))
         };
-        let index = repo.index()?.get_path(file, 0).map(|entry| read(entry.id)).transpose()?.unwrap_or_default();
+        let index = repo
+            .index()?
+            .get_path(file, 0)
+            .map(|entry| read(entry.id))
+            .transpose()?
+            .unwrap_or_default();
         if staged {
             let mut old = String::new();
             if let Some(tree) = head_tree(&repo)? {
@@ -359,10 +379,15 @@ pub async fn git_diff_sources(repo_path: String, file_path: String, staged: bool
             }
             Ok((old, index))
         } else {
-            let root = repo.workdir().ok_or_else(|| GitError::OperationFailed("Missing working tree".into()))?;
+            let root = repo
+                .workdir()
+                .ok_or_else(|| GitError::OperationFailed("Missing working tree".into()))?;
             Ok((index, root.join(file).to_string_lossy().into_owned()))
         }
-    }).await.map_err(|e| e.to_string())?.map_err(String::from)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(String::from)
 }
 
 // Diff operations
@@ -452,7 +477,9 @@ pub async fn git_pull(repo_path: String) -> Result<String, String> {
 
         let head = repo.head().map_err(GitError::from)?;
         if !head.is_branch() || repo.state() != git2::RepositoryState::Clean {
-            return Err("Switch to a branch and finish any ongoing Git operation before pulling".into());
+            return Err(
+                "Switch to a branch and finish any ongoing Git operation before pulling".into()
+            );
         }
         let branch = head.shorthand().ok_or("Invalid branch name")?;
         let mut remote = repo.find_remote("origin").map_err(GitError::from)?;
@@ -461,7 +488,9 @@ pub async fn git_pull(repo_path: String) -> Result<String, String> {
         remote.fetch(&[&refspec], None, None).map_err(GitError::from)?;
 
         // Then merge
-        let fetch_head = repo.find_reference(&format!("refs/remotes/origin/{branch}")).map_err(GitError::from)?;
+        let fetch_head = repo
+            .find_reference(&format!("refs/remotes/origin/{branch}"))
+            .map_err(GitError::from)?;
         let fetch_commit =
             repo.reference_to_annotated_commit(&fetch_head).map_err(GitError::from)?;
 
@@ -471,13 +500,18 @@ pub async fn git_pull(repo_path: String) -> Result<String, String> {
             Ok("Already up to date".to_string())
         } else if analysis.0.is_fast_forward() {
             let mut reference = repo.head().map_err(GitError::from)?;
-            if reference.name() != head.name() || reference.target() != head.target() ||
-                !repo.statuses(None).map_err(GitError::from)?.is_empty() {
+            if reference.name() != head.name()
+                || reference.target() != head.target()
+                || !repo.statuses(None).map_err(GitError::from)?.is_empty()
+            {
                 return Err("Working tree changed. Commit or stash changes before pulling.".into());
             }
             let target = repo.find_commit(fetch_commit.id()).map_err(GitError::from)?;
-            repo.checkout_tree(target.as_object(), Some(git2::build::CheckoutBuilder::new().safe()))
-                .map_err(GitError::from)?;
+            repo.checkout_tree(
+                target.as_object(),
+                Some(git2::build::CheckoutBuilder::new().safe()),
+            )
+            .map_err(GitError::from)?;
             reference
                 .set_target(fetch_commit.id(), "Fast-forward merge")
                 .map_err(GitError::from)?;
@@ -764,8 +798,7 @@ pub async fn git_discard_file(repo_path: String, file_path: String) -> Result<()
         checkout_builder.path(&file_path);
         checkout_builder.force();
 
-        repo.checkout_index(None, Some(&mut checkout_builder))
-            .map_err(GitError::from)?;
+        repo.checkout_index(None, Some(&mut checkout_builder)).map_err(GitError::from)?;
 
         Ok(())
     })
@@ -808,7 +841,8 @@ mod tests {
             index.write().unwrap();
             let tree = repo.find_tree(index.write_tree().unwrap()).unwrap();
             let parent = repo.head().ok().map(|h| h.peel_to_commit().unwrap());
-            repo.commit(Some("HEAD"), &sig, &sig, text, &tree, &parent.iter().collect::<Vec<_>>()).unwrap()
+            repo.commit(Some("HEAD"), &sig, &sig, text, &tree, &parent.iter().collect::<Vec<_>>())
+                .unwrap()
         };
         let base = commit("base");
         let checkout = Repository::clone(origin.path().to_str().unwrap(), local.path()).unwrap();
@@ -834,7 +868,10 @@ mod tests {
         let path = dir.path().join(&file);
         std::fs::write(&path, "base").unwrap();
         git_stage_file(root.clone(), file.clone()).await.unwrap();
-        assert_eq!(git_diff_sources(root.clone(), file.clone(), true).await.unwrap(), ("".into(), "base".into()));
+        assert_eq!(
+            git_diff_sources(root.clone(), file.clone(), true).await.unwrap(),
+            ("".into(), "base".into())
+        );
         git_unstage_file(root.clone(), file.clone()).await.unwrap();
         assert!(!git_status(root.clone()).await.unwrap().changes[0].staged);
         git_stage_file(root.clone(), file.clone()).await.unwrap();
@@ -847,7 +884,10 @@ mod tests {
         let changes = git_status(root.clone()).await.unwrap().changes;
         assert_eq!(changes.len(), 2);
         assert!(changes[0].staged && !changes[1].staged);
-        assert_eq!(git_diff_sources(root.clone(), file.clone(), true).await.unwrap(), ("base".into(), "staged".into()));
+        assert_eq!(
+            git_diff_sources(root.clone(), file.clone(), true).await.unwrap(),
+            ("base".into(), "staged".into())
+        );
         assert_eq!(git_diff_sources(root.clone(), file.clone(), false).await.unwrap().0, "staged");
         git_discard_file(root.clone(), file.clone()).await.unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "staged");

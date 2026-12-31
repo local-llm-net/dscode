@@ -451,10 +451,18 @@ pub async fn invoke_language_provider(
     session: State<'_, Arc<RwLock<SessionManager>>>,
 ) -> Result<serde_json::Value, String> {
     match method.as_str() {
-        "provideSignatureHelp" | "provideDocumentHighlights" | "provideFoldingRanges"
-        | "provideSelectionRanges" | "provideRangeFormatting" | "provideOnTypeFormatting"
-        | "provideDeclaration" | "provideImplementation" | "provideTypeDefinition"
-        | "provideRename" | "prepareRename" | "provideCodeActions" => {}
+        "provideSignatureHelp"
+        | "provideDocumentHighlights"
+        | "provideFoldingRanges"
+        | "provideSelectionRanges"
+        | "provideRangeFormatting"
+        | "provideOnTypeFormatting"
+        | "provideDeclaration"
+        | "provideImplementation"
+        | "provideTypeDefinition"
+        | "provideRename"
+        | "prepareRename"
+        | "provideCodeActions" => {}
         _ => return Err("Unsupported language provider".into()),
     }
     let mut payload = arguments;

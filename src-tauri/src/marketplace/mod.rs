@@ -281,8 +281,9 @@ pub async fn get_extension_details(
 
     let ext_raw = result.extensions.first().ok_or("Extension not found")?;
 
-    let version = compatible(&ext_raw.versions, None)
-        .ok_or_else(|| format!("No compatible package for {publisher}.{extension_name} on {}", native_target()))?;
+    let version = compatible(&ext_raw.versions, None).ok_or_else(|| {
+        format!("No compatible package for {publisher}.{extension_name} on {}", native_target())
+    })?;
 
     // Get icon URL
     let icon_url = version
@@ -474,8 +475,12 @@ mod tests {
             {"version":"1","files":[]},
             {"version":"1","targetPlatform":native_target(),"files":[]},
             {"version":"2","targetPlatform":native_target(),"files":[]}
-        ])).unwrap();
-        assert_eq!(compatible(&versions, Some("1")).unwrap().target_platform.as_deref(), Some(native_target()));
+        ]))
+        .unwrap();
+        assert_eq!(
+            compatible(&versions, Some("1")).unwrap().target_platform.as_deref(),
+            Some(native_target())
+        );
         assert!(compatible(&versions[..2], Some("1")).unwrap().target_platform.is_none());
         assert!(compatible(&versions[..1], None).is_none());
         assert!(compatible(&versions, Some("3")).is_none());
