@@ -12,4 +12,11 @@ ignore = [
     # Affects proc-macro-error 1.0.x which is pulled in by gtk3-macros.
     # Upstream fix requires gtk3-macros to migrate to proc-macro-error2.
     "RUSTSEC-2024-0370",
+    # RUSTSEC-2026-0724, RUSTSEC-2026-0740 (zbus 4) and RUSTSEC-2026-0741 (zvariant 4):
+    # zbus 4 is only in Cargo.lock as keyring 3's optional async-secret-service
+    # backend. We enable sync-secret-service (dbus-secret-service, libdbus), so
+    # zbus is never compiled (`cargo tree -i zbus --target all` is empty).
+    "RUSTSEC-2026-0724",
+    "RUSTSEC-2026-0740",
+    "RUSTSEC-2026-0741",
 ]

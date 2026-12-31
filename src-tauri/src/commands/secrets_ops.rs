@@ -51,7 +51,7 @@ pub async fn secret_delete(extension_id: String, key: String) -> Result<(), Stri
     let entry = Entry::new(SERVICE_NAME, &username)
         .map_err(|e| format!("Failed to create keyring entry: {}", e))?;
 
-    match entry.delete_password() {
+    match entry.delete_credential() {
         Ok(_) => Ok(()),
         Err(keyring::Error::NoEntry) => Ok(()), // Already deleted, that's fine
         Err(e) => Err(format!("Failed to delete secret: {}", e)),

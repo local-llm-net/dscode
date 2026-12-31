@@ -38,17 +38,33 @@ async fn launch_waits_for_configuration_and_routes_events() {
             }
         });
     "#;
-    pool.register_adapter("mock".into(), "node".into(), vec!["-e".into(), script.into()]).await;
+    pool.register_adapter(
+        "mock".into(),
+        "node".into(),
+        vec!["-e".into(), script.into()],
+    )
+    .await;
     let manager = DebugManager::new();
-    let id = manager.create_session("test".into(), "mock".into()).unwrap();
-    let adapter = pool.create_session(manager.get_session(&id).unwrap()).await.unwrap();
+    let id = manager
+        .create_session("test".into(), "mock".into())
+        .unwrap();
+    let adapter = pool
+        .create_session(manager.get_session(&id).unwrap())
+        .await
+        .unwrap();
     let mut events = adapter.subscribe();
     adapter.initialize().await.unwrap();
     let point: SourceBreakpoint = serde_json::from_value(json!({"line":8})).unwrap();
-    adapter.launch_configured(json!({}), [("test.js".into(), vec![point])].into()).await.unwrap();
+    adapter
+        .launch_configured(json!({}), [("test.js".into(), vec![point])].into())
+        .await
+        .unwrap();
     assert_eq!(events.recv().await.unwrap()["event"], "initialized");
     assert_eq!(events.recv().await.unwrap()["event"], "stopped");
     assert_eq!(adapter.thread_id(), 42);
-    assert_eq!(adapter.inspect("evaluate", json!({})).await.unwrap()["result"], "hello 🌍");
+    assert_eq!(
+        adapter.inspect("evaluate", json!({})).await.unwrap()["result"],
+        "hello 🌍"
+    );
     pool.stop_session(&id).await.unwrap();
 }

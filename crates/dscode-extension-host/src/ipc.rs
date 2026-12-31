@@ -8,12 +8,12 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::{oneshot, Mutex, Notify, RwLock};
 use tracing::{debug, error, info};
 
-#[cfg(unix)]
-use tokio::net::UnixStream as OutgoingStream;
 #[cfg(windows)]
 use tokio::net::windows::named_pipe::{
     ClientOptions, NamedPipeClient as OutgoingStream, NamedPipeServer, ServerOptions,
 };
+#[cfg(unix)]
+use tokio::net::UnixStream as OutgoingStream;
 
 const MAX_MESSAGE_SIZE: usize = 50 * 1024 * 1024;
 
@@ -364,7 +364,9 @@ impl IncomingIpc {
 
     pub async fn start(&self) -> Result<(), String> {
         let handler = self.handler.clone().ok_or("Missing incoming handler")?;
-        let Some(pipe) = self.pipe.lock().await.take() else { return Ok(()) };
+        let Some(pipe) = self.pipe.lock().await.take() else {
+            return Ok(());
+        };
         let shutdown = self.shutdown.clone();
         tokio::spawn(async move {
             let mut pipe = pipe;

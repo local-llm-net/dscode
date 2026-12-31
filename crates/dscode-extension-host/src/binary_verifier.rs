@@ -57,10 +57,7 @@ fn load_allowed_hashes(hashes_path: &Path) -> Result<Vec<String>, String> {
         .map_err(|e| format!("Invalid hashes file {:?}: {}", hashes_path, e))?;
 
     if hashes.is_empty() {
-        return Err(format!(
-            "Hashes file {:?} contains no entries",
-            hashes_path
-        ));
+        return Err(format!("Hashes file {:?} contains no entries", hashes_path));
     }
 
     Ok(hashes)
@@ -121,11 +118,14 @@ fn verify_with_hashes(binary_path: &Path, hashes: Option<PathBuf>) -> Result<(),
 /// Compute the SHA256 hash of a file.
 fn compute_file_hash(path: &Path) -> Result<String, String> {
     use std::io::Read;
-    let mut file = fs::File::open(path).map_err(|e| format!("Failed to open binary {path:?}: {e}"))?;
+    let mut file =
+        fs::File::open(path).map_err(|e| format!("Failed to open binary {path:?}: {e}"))?;
     let mut buffer = vec![0; 128 * 1024];
     let mut hasher = Sha256::new();
     loop {
-        let size = file.read(&mut buffer).map_err(|e| format!("Failed to read binary {path:?}: {e}"))?;
+        let size = file
+            .read(&mut buffer)
+            .map_err(|e| format!("Failed to read binary {path:?}: {e}"))?;
         if size == 0 {
             break;
         }
@@ -178,10 +178,16 @@ mod tests {
         let data = vec![42u8; 300_001];
         fs::write(&binary, &data).unwrap();
         let digest = format!("{:x}", Sha256::digest(&data));
-        fs::write(dir.path().join(HASHES_FILE), serde_json::to_vec(&[digest]).unwrap()).unwrap();
+        fs::write(
+            dir.path().join(HASHES_FILE),
+            serde_json::to_vec(&[digest]).unwrap(),
+        )
+        .unwrap();
         verify_with_hashes(&binary, find_hashes_file(&binary)).unwrap();
         fs::write(&binary, &data[..300_000]).unwrap();
-        assert!(verify_with_hashes(&binary, find_hashes_file(&binary)).unwrap_err().contains("mismatch"));
+        assert!(verify_with_hashes(&binary, find_hashes_file(&binary))
+            .unwrap_err()
+            .contains("mismatch"));
     }
 
     #[test]

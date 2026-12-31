@@ -12,7 +12,9 @@ impl SessionManager {
         let content = tokio::task::spawn_blocking(move || {
             let file = validator.validate_file_path(&input)?;
             fs::read_to_string(file).map_err(|e| e.to_string())
-        }).await.map_err(|e| e.to_string())??;
+        })
+        .await
+        .map_err(|e| e.to_string())??;
         let eol = if content.contains("\r\n") { 2 } else { 1 };
         let version = self.get_document_version(path).await;
 
@@ -36,7 +38,9 @@ impl SessionManager {
                 fs::create_dir_all(parent).map_err(|e| e.to_string())?;
             }
             fs::write(file, text).map_err(|e| e.to_string())
-        }).await.map_err(|e| e.to_string())??;
+        })
+        .await
+        .map_err(|e| e.to_string())??;
 
         let version = self.bump_document_version(path).await;
         self.emit_event(SessionEvent::DocumentChanged {
@@ -255,7 +259,10 @@ impl SessionManager {
             "contentChanges": content_changes,
         });
 
-        self.ipc_manager.request("main", "textDocumentChanged", payload).await.map_err(|e| e.to_string())?;
+        self.ipc_manager
+            .request("main", "textDocumentChanged", payload)
+            .await
+            .map_err(|e| e.to_string())?;
 
         Ok(())
     }

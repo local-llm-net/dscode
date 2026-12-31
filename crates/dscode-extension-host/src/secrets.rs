@@ -200,7 +200,7 @@ impl SecretStorage {
         // Delete from OS keychain
         match Entry::new(SERVICE_NAME, &full_key) {
             Ok(entry) => {
-                match entry.delete_password() {
+                match entry.delete_credential() {
                     Ok(()) | Err(keyring::Error::NoEntry) => {
                         // Remove from cache
                         let mut cache = self.cache.lock().unwrap_or_else(|e| {
